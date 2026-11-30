@@ -14,15 +14,16 @@ function GetPhoneFilterTable: PFILTER_PLUGIN_TABLE;
 implementation
 
 uses
-  System.Classes, System.Math, System.SyncObjs, Winapi.GDIPAPI, Winapi.GDIPOBJ,
+  System.Classes, System.Math, System.SyncObjs, Winapi.GDIPOBJ,
   PluginFilterTable, SYNC_PhoneFX_Timeline, SYNC_PhoneFX_CharacterIcons,
-  SYNC_PhoneFX_Renderer, SYNC_PhoneFX_Audio;
+  SYNC_PhoneFX_Renderer, SYNC_PhoneFX_PhoneMesh, SYNC_PhoneFX_Audio;
 
 type
   TPhoneSession = class
   private
     FVideoLock, FAudioLock: TCriticalSection;
     FRenderer: TPhoneRenderer;
+    FMesh: TPhoneMesh;
     FVideoTimeline, FAudioTimeline: TPhoneTimeline;
     FVideoStyle, FAudioStyle: TPhoneStyle;
     FVideoSpeed, FAudioSpeed: Double;
@@ -147,6 +148,7 @@ end;
 
 destructor TPhoneSession.Destroy;
 begin
+  FMesh.Free;
   FRenderer.Free;
   FAudioLock.Free;
   FVideoLock.Free;
@@ -156,18 +158,23 @@ end;
 function TPhoneSession.RenderVideo(Video: PFILTER_PROC_VIDEO): Byte;
 var
   Settings: TPhoneSettings;
-  BitmapData: TBitmapData;
-  Source: PByte;
-  Target: PPIXEL_RGBA;
-  X, Y, Width, Height: Integer;
   Image: TGPBitmap;
   CallFile, NoticeFile: string;
+  CasePixels: TArray<TPIXEL_RGBA>;
+  Shake: Single;
+  UseMesh: Boolean;
 begin
   Result := 0;
   if not Assigned(Video^.SetImageData) then Exit;
   FVideoLock.Acquire;
   try
     Settings := ReadVideo;
+    UseMesh := Settings.Body and NeedsPhoneMesh(Video);
+    if UseMesh then
+    begin
+      if FMesh = nil then FMesh := TPhoneMesh.Create;
+      UseMesh := FMesh.Prepare(Settings.Design);
+    end;
     UpdateTimeline(Settings, FVideoTimeline, FVideoStyle, FVideoSpeed, FVideoNumber);
     CallFile := '';
     NoticeFile := '';
@@ -176,36 +183,22 @@ begin
     if Settings.Style in [psSocial, psNotification, psMissed] then
       NoticeFile := FaceFile(Settings.NoticeFace, Settings.NoticeImage, FNoticeFaceIndex, FNoticeFaceFile);
     if FRenderer = nil then FRenderer := TPhoneRenderer.Create;
-    Image := FRenderer.Render(Settings, FVideoTimeline, Video^.Object_^.Time, CallFile, NoticeFile);
-    Width := Image.GetWidth;
-    Height := Image.GetHeight;
-    SetLength(FPixels, Width * Height);
-    // GDI+ の straight BGRA から、SDK の straight RGBA へ変換する。
-    if Image.LockBits(MakeRect(0, 0, Width, Height), ImageLockModeRead,
-      PixelFormat32bppARGB, BitmapData) <> Ok then Exit;
-    try
-      for Y := 0 to Height - 1 do
-      begin
-        Source := PByte(NativeInt(BitmapData.Scan0) + NativeInt(Y) * BitmapData.Stride);
-        Target := @FPixels[Y * Width];
-        for X := 0 to Width - 1 do
-        begin
-          Target^.R := Source[2];
-          Target^.G := Source[1];
-          Target^.B := Source[0];
-          Target^.A := Source[3];
-          Inc(Source, 4);
-          Inc(Target);
-        end;
-      end;
-    finally
-      Image.UnlockBits(BitmapData);
-    end;
-    Video^.SetImageData(@FPixels[0], Width, Height);
-    Result := 1;
+    Image := FRenderer.Render(Settings, FVideoTimeline, Video^.Object_^.Time,
+      CallFile, NoticeFile, not UseMesh);
+    if not ReadBitmapPixels(Image, FPixels) then Exit;
+    Video^.SetImageData(@FPixels[0], Image.GetWidth, Image.GetHeight);
+    Shake := FRenderer.Shake;
+    if UseMesh then CasePixels := FMesh.CasePixels;
   finally
     FVideoLock.Release;
   end;
+  if UseMesh then
+  begin
+    // 後続の映像フィルタを正面に適用してから、出力の座標系で各面を描画する。
+    Video^.ExecEffect(nil, nil, 0, nil);
+    if TPhoneMesh.Draw(Video, CasePixels, Shake) then Exit;
+  end;
+  Result := 1;
 end;
 
 function TPhoneSession.RenderAudio(Audio: PFILTER_PROC_AUDIO): Byte;

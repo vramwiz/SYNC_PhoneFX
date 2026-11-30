@@ -19,6 +19,7 @@ uses
   SYNC_PhoneFX_Timeline in 'Source\Common\Effects\SYNC_PhoneFX_Timeline.pas',
   SYNC_PhoneFX_Graphics in 'Source\Common\Render\SYNC_PhoneFX_Graphics.pas',
   SYNC_PhoneFX_Renderer in 'Source\Common\Render\SYNC_PhoneFX_Renderer.pas',
+  SYNC_PhoneFX_PhoneMesh in 'Source\Common\Render\SYNC_PhoneFX_PhoneMesh.pas',
   SYNC_PhoneFX_Audio in 'Source\Common\Render\SYNC_PhoneFX_Audio.pas',
   SYNC_PhoneFX_FilterPlugin in 'Source\Plugin\Filter\SYNC_PhoneFX_FilterPlugin.pas';
 

@@ -10,6 +10,8 @@ uses Winapi.GDIPAPI, Winapi.GDIPOBJ;
 const
   PHONE_WIDTH = 420;
   PHONE_HEIGHT = 820;
+  PHONE_RADIUS = 42;
+  HousingColors: array[0..2] of ARGB = ($FF202428, $FFA5ADB6, $FF364C6B);
   SCREEN_X = 14;
   SCREEN_Y = 18;
   SCREEN_W = 392;
@@ -173,7 +175,7 @@ begin
   // 開口を引いたパスを描くので、ビデオ通話では背面の映像が透過する。
   Opening := ScreenPath;
   try
-    Path := RoundPath(1, 1, PHONE_WIDTH - 2, PHONE_HEIGHT - 2, 42);
+    Path := RoundPath(1, 1, PHONE_WIDTH - 2, PHONE_HEIGHT - 2, PHONE_RADIUS);
     Brush := TGPSolidBrush.Create($FF101418);
     try
       Path.AddPath(Opening, False);

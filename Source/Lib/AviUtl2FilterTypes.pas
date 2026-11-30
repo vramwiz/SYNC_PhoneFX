@@ -106,6 +106,15 @@ type
   end;
   PPIXEL_RGBA = ^TPIXEL_RGBA;
 
+  POBJECT_IMAGE_PARAM = ^TOBJECT_IMAGE_PARAM;
+  TOBJECT_IMAGE_PARAM = record
+    X, Y, Z, RX, RY, RZ, SX, SY, SZ, CX, CY, CZ, Alpha: Single;
+  end;
+
+  TVERTEX_TEXTURE = record
+    X, Y, Z, U, V, Alpha: Single;
+  end;
+
   TFILTER_PROC_VIDEO_GET_TEX2D = function: Pointer; cdecl;
   PFILTER_PROC_VIDEO = ^TFILTER_PROC_VIDEO;
   TFILTER_PROC_VIDEO = record
@@ -117,18 +126,29 @@ type
     GetFramebufferTexture2D: TFILTER_PROC_VIDEO_GET_TEX2D;
     // SDK 2026/10/10: userdataまでの全ポインタを同じ順序で保持する。
     Edit: PEDIT_SECTION;
-    Param, GetOutputImageParam, GetImageObject, DrawImage, DrawPoly,
-      SetDefaultAnchor, SetBlendMode, SetMaterialShine, SetSamplerMode,
-      SetCullingState, SetBillboardMode, CreateImageResource,
-      GetImageResourceTexture2D, CopyImageResource, ClearImageResource,
+    Param: POBJECT_IMAGE_PARAM;
+    GetOutputImageParam: function(Obj: OBJECT_HANDLE; Offset: Double;
+      Output: POBJECT_IMAGE_PARAM; OutputSize: Integer): Boolean; cdecl;
+    GetImageObject, DrawImage: Pointer;
+    DrawPoly: function(VertexType: Integer; Vertices: Pointer;
+      VertexCount: Integer; Resource: LPCWSTR): Boolean; cdecl;
+    SetDefaultAnchor: procedure(Width, Height: Integer); cdecl;
+    SetBlendMode, SetMaterialShine, SetSamplerMode: Pointer;
+    SetCullingState: procedure(Enabled: Boolean); cdecl;
+    SetBillboardMode: Pointer;
+    CreateImageResource: procedure(Resource: LPCWSTR; Buffer: PPIXEL_RGBA;
+      Width, Height: Integer); cdecl;
+    GetImageResourceTexture2D, CopyImageResource, ClearImageResource,
       DrawImageToResource, DrawPolyToResource, ExecPixelshaderFile,
       ExecComputeshaderFile, GetBlendState, GetSamplerState,
       ExecPixelshaderData, ExecComputeshaderData, GetImageResourceSize,
       GetImageResourceData, SetImageResourceData, DeprecatedGetFont,
       SetFilterItemDataSize: Pointer;
     UserData: Pointer;
-    ReleaseImageResource, ExecEffect, SetBlendModeForce,
-      GetGroupControlObject, GetGroupMatrix: Pointer;
+    ReleaseImageResource: Pointer;
+    ExecEffect: function(Name: LPCWSTR; Params: Pointer; ParamCount: Integer;
+      Resource: LPCWSTR): Boolean; cdecl;
+    SetBlendModeForce, GetGroupControlObject, GetGroupMatrix: Pointer;
   end;
 
   TFuncProcVideo = function(Video: PFILTER_PROC_VIDEO): Byte; cdecl;
@@ -244,6 +264,10 @@ type
   end;
 
 const
+  OBJECT_FLAG_GROUP_TARGET = 2;
+  OBJECT_FLAG_CAMERA_TARGET = 4;
+  VERTEX_QUAD_TEXTURE = 7;
+
   FILTER_FLAG_VIDEO = 1;
   FILTER_FLAG_AUDIO = 2;
   FILTER_FLAG_INPUT = 4;

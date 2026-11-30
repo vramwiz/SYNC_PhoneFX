@@ -100,6 +100,7 @@
         <DCCReference Include="Source\Common\Effects\SYNC_PhoneFX_Timeline.pas"/>
         <DCCReference Include="Source\Common\Render\SYNC_PhoneFX_Graphics.pas"/>
         <DCCReference Include="Source\Common\Render\SYNC_PhoneFX_Renderer.pas"/>
+        <DCCReference Include="Source\Common\Render\SYNC_PhoneFX_PhoneMesh.pas"/>
         <DCCReference Include="Source\Common\Render\SYNC_PhoneFX_Audio.pas"/>
         <DCCReference Include="Source\Plugin\Filter\SYNC_PhoneFX_FilterPlugin.pas"/>
         <BuildConfiguration Include="Base">

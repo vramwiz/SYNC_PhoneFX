@@ -15,6 +15,7 @@ type
 
   TPhoneRenderer = class
   private
+    FShake: Single;
     FSurface: TGPBitmap;
     FFonts: array[TPhoneFont] of TGPFont;
     FTarget: TGPGraphics; // Render が所有し、描画中だけ有効。
@@ -52,7 +53,9 @@ type
     destructor Destroy; override;
     // 返す画像は描画器が所有し、次の Render まで有効。
     function Render(const Settings: TPhoneSettings; const Timeline: TPhoneTimeline;
-      Seconds: Double; const CallFaceFile, NoticeFaceFile: string): TGPBitmap;
+      Seconds: Double; const CallFaceFile, NoticeFaceFile: string;
+      ApplyShake: Boolean = True): TGPBitmap;
+    property Shake: Single read FShake;
   end;
 
 implementation
@@ -75,7 +78,6 @@ const
     $FFE92D39, $FF6638F2, $FFE22A88, $FFD4DFEE, $FFFF9018);
   AppGlyphColors: array[0..8] of ARGB = ($FF10251C, $FF1B2940, White, $FF282307,
     White, White, White, $FF25364B, $FF332006);
-  HousingColors: array[0..2] of ARGB = ($FF202428, $FFA5ADB6, $FF364C6B);
 
 procedure LoadSlot(var Image: TGPBitmap; var OldKey: string; const Key: string);
 var
@@ -689,10 +691,10 @@ begin
 end;
 
 function TPhoneRenderer.Render(const Settings: TPhoneSettings; const Timeline: TPhoneTimeline;
-  Seconds: Double; const CallFaceFile, NoticeFaceFile: string): TGPBitmap;
+  Seconds: Double; const CallFaceFile, NoticeFaceFile: string; ApplyShake: Boolean): TGPBitmap;
 var
   Screen: TGPGraphicsPath;
-  Shake, Light, Reveal: Single;
+  Light, Reveal: Single;
   StatusColor: ARGB;
   Style: TPhoneStyle;
   Transition: GraphicsState;
@@ -704,6 +706,8 @@ begin
   Waiting := FSeconds < Settings.StartDelay;
   FEffectSeconds := Max(0.0, FSeconds - Settings.StartDelay);
   FTime := FEffectSeconds * FTimeline.Speed;
+  FShake := 0;
+  if Settings.Vibrate then FShake := VibrationOffset(Settings.Style, FTime);
   FHasTap := FSettings.TapEffect and FTimeline.LastTap(FTime, FTap, FTapAge);
   Palette(Settings.Dark);
   LoadSlot(FWallpaper, FWallpaperKey, Settings.Wallpaper);
@@ -718,14 +722,10 @@ begin
     FTarget.SetPixelOffsetMode(PixelOffsetModeHalf);
     FTarget.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
     FTarget.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-    if FSettings.Vibrate then
+    if ApplyShake and (Abs(FShake) > 0.01) then
     begin
-      Shake := VibrationOffset(Style, FTime);
-      if Abs(Shake) > 0.01 then
-      begin
-        FTarget.TranslateTransform(Shake + Abs(Shake), 0);
-        FTarget.ScaleTransform(1 - 2 * Abs(Shake) / PHONE_WIDTH, 1);
-      end;
+      FTarget.TranslateTransform(FShake + Abs(FShake), 0);
+      FTarget.ScaleTransform(1 - 2 * Abs(FShake) / PHONE_WIDTH, 1);
     end;
     if FSettings.Body then DrawHousing(FTarget, HousingColors[Settings.Design]);
     Screen := ScreenPath;

@@ -61,6 +61,7 @@ try {
         'docs/home.png' = Join-Path $projectDir 'docs\home.png'
         'docs/incoming.png' = Join-Path $projectDir 'docs\incoming.png'
         'docs/notification.png' = Join-Path $projectDir 'docs\notification.png'
+        'docs/side-view.png' = Join-Path $projectDir 'docs\side-view.png'
     }
     foreach ($file in $packageFiles.Values) {
         if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Package file not found: $file" }
