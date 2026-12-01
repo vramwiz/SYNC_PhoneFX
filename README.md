@@ -53,6 +53,6 @@ AviUtl ExEdit2 のタイムラインに、スマートフォンの画面と効�
 
 Copyright (c) 2026 VRAMの魔術師
 
-プログラムのソースコードは GNU General Public License v3.0（GPL-3.0）です。配布ZIPにもライセンス本文を収録しています。[ライセンス全文](LICENSE) · [使用コンポーネントと素材](THIRD_PARTY_NOTICES.md) · [v1.0.1 のソースコード](https://github.com/vramwiz/SYNC_PhoneFX/tree/v1.0.1)
+プログラムのソースコードは GNU General Public License v3.0（GPL-3.0）です。配布ZIPにもライセンス本文を収録しています。[ライセンス全文](LICENSE) · [使用コンポーネントと素材](COMPONENT_NOTICES.md) · [v1.0.1 のソースコード](https://github.com/vramwiz/SYNC_PhoneFX/tree/v1.0.1)
 
 着信音、通知音、アラーム、タップ音などはすべて本プラグインの自作波形を合成して生成します。生成した効果音は動画作品に使用できます。組み込みのキャラクターや利用者が指定する画像には、各素材の利用条件が適用されます。

@@ -57,7 +57,7 @@ try {
         $pluginName = $tempPlugin
         'README.md' = Join-Path $projectDir 'README.md'
         'LICENSE' = Join-Path $projectDir 'LICENSE'
-        'THIRD_PARTY_NOTICES.md' = Join-Path $projectDir 'THIRD_PARTY_NOTICES.md'
+        'COMPONENT_NOTICES.md' = Join-Path $projectDir 'COMPONENT_NOTICES.md'
         'docs/home.png' = Join-Path $projectDir 'docs\home.png'
         'docs/incoming.png' = Join-Path $projectDir 'docs\incoming.png'
         'docs/notification.png' = Join-Path $projectDir 'docs\notification.png'
